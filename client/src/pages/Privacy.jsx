@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-const CONTACT = "your-contact-email@example.com"; // replace with an address you check
+const CONTACT = "harmonmoindi@gmail.com"; // replace with an address you check
 
 export default function Privacy() {
   return (

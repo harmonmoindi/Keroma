@@ -34,6 +34,8 @@ const FILTERS = [
   },
 ];
 
+const PRELOAD_BEHIND = 1;
+
 function scrollByPage(el, direction) {
   if (el) el.scrollBy({ left: direction * el.clientWidth, behavior: "smooth" });
 }
@@ -43,7 +45,9 @@ export default function Gallery() {
   const { meals } = useMeals();
   const [activeTags, setActiveTags] = useState([]);
   const [shuffled, setShuffled] = useState(null);
+  const [index, setIndex] = useState(0); // which meal is on screen
   const galleryRef = useRef(null);
+  const preloaded = useRef(new Set());
 
   // only the toggles that belong to this category
   const filters = FILTERS.filter((f) => f.categories.includes(category));
@@ -63,10 +67,32 @@ export default function Gallery() {
     setShuffled(next.length > 0 ? shuffle(meals) : null);
   }
 
+  function handleScroll(e) {
+    const el = e.currentTarget;
+    setIndex(Math.round(el.scrollLeft / el.clientWidth));
+  }
+
   // jump back to the first meal whenever the filter or category changes
   useEffect(() => {
     galleryRef.current?.scrollTo({ left: 0 });
   }, [activeTags, category]);
+
+  // download the next few photos before they are needed
+  useEffect(() => {
+    const saveData = navigator.connection?.saveData;
+    const ahead = saveData ? 1 : 3;
+    const from = Math.max(0, index - PRELOAD_BEHIND);
+    const to = Math.min(list.length - 1, index + ahead);
+
+    for (let i = from; i <= to; i++) {
+      const url = list[i].image_url;
+      if (preloaded.current.has(url)) continue;
+      preloaded.current.add(url);
+      const img = new Image();
+      img.src = url;
+      img.decode?.().catch(() => {});
+    }
+  }, [index, list]);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -116,12 +142,12 @@ export default function Gallery() {
           ‹
         </button>
 
-        <div className="gallery" ref={galleryRef}>
+        <div className="gallery" ref={galleryRef} onScroll={handleScroll}>
           {list.length === 0 && (
             <p className="empty">No meals match this filter yet.</p>
           )}
-          {list.map((meal) => (
-            <MealSlide key={meal.id} meal={meal} />
+          {list.map((meal, i) => (
+            <MealSlide key={meal.id} meal={meal} eager={i < 2} />
           ))}
         </div>
 
