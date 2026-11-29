@@ -341,3 +341,9 @@ a.link-btn { text-decoration: none; }
 :root { --c-smoothies: #8DB255; }
 .smoothies { --accent: var(--c-smoothies); }
 
+.fine-print { color: var(--muted); font-size: 0.85rem; }
+.privacy { text-align: left; }
+.privacy h2 { font-size: 1.05rem; color: var(--text); margin-top: 0.5rem; }
+.privacy p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.privacy .tagline, .privacy h1 { text-align: center; }
+

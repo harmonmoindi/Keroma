@@ -10,6 +10,7 @@ import Gallery from "./pages/Gallery";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Feedback from "./pages/Feedback";
+import Privacy from "./pages/Privacy";
 
 function Gate({ children }) {
   const { status } = useMeals();
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route
               path="/categories"
               element={

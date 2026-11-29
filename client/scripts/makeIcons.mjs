@@ -11,3 +11,6 @@ for (const [file, size] of jobs) {
   console.log(`Wrote ${file}`);
 }
 
+await sharp("public/og.svg").resize(1200, 630).png().toFile("public/og-image.png");
+console.log("Wrote public/og-image.png");
+

@@ -84,6 +84,16 @@ export default function Login() {
         </button>
 
         {mode === "login" && <Link to="/forgot-password">Forgot password?</Link>}
+        {mode === "signup" ? (
+          <p className="fine-print">
+            By signing up you agree to the{" "}
+            <Link to="/privacy" target="_blank" rel="noopener">privacy note</Link>.
+          </p>
+        ) : (
+          <Link to="/privacy" target="_blank" rel="noopener" className="fine-print">
+            Privacy note
+          </Link>
+        )}
         <Link to="/">← Back</Link>
       </form>
     </main>
