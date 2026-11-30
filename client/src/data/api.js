@@ -44,3 +44,10 @@ export const sendFeedback = (rating, message) =>
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ rating, message }),
   });
+
+export const deleteAccount = (password) =>
+  request("/api/delete-account", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ password }),
+  });

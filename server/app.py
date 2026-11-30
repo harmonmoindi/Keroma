@@ -315,3 +315,31 @@ def submit_feedback():
         conn.commit()
 
     return jsonify({"message": "Thank you! Your feedback was sent."}), 201
+
+@app.route("/api/delete-account", methods=["POST"])
+@limiter.limit(
+    "5 per hour",
+    key_func=user_key,
+    error_message="Too many attempts. Please try again later.",
+)
+@jwt_required()
+def delete_account():
+    data = request.get_json(silent=True) or {}
+    password = data.get("password") or ""
+    user_id = int(get_jwt_identity())
+
+    with closing(get_connection()) as conn:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute("SELECT password_hash FROM users WHERE id = %s", (user_id,))
+            user = cur.fetchone()
+            if user is None:
+                return jsonify({"error": "Account not found."}), 404
+            if not check_password_hash(user["password_hash"], password):
+                return jsonify({"error": "That password is not correct."}), 403
+
+            cur.execute("DELETE FROM feedback WHERE user_id = %s", (user_id,))
+            cur.execute("DELETE FROM users WHERE id = %s", (user_id,))
+            # password_resets rows are removed automatically (ON DELETE CASCADE)
+        conn.commit()
+
+    return jsonify({"message": "Your account has been deleted."})

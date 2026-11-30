@@ -11,6 +11,8 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Feedback from "./pages/Feedback";
 import Privacy from "./pages/Privacy";
+import Account from "./pages/Account";
+import Goodbye from "./pages/Goodbye";
 
 function Gate({ children }) {
   const { status } = useMeals();
@@ -69,6 +71,15 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/account"
+              element={
+                <ProtectedRoute>
+                  <Account />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/goodbye" element={<Goodbye />} />
           </Routes>
         </AuthProvider>
       </Gate>

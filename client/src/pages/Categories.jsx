@@ -27,6 +27,7 @@ export default function Categories() {
         <p>Kenyan Aroma</p>
         <div className="home-actions">
           <button className="link-btn" onClick={logout}>Log out</button>
+          <Link to="/account" className="link-btn">Account</Link>
           {FEEDBACK_ENABLED && (
             <Link to="/feedback" className="link-btn">Send feedback</Link>
           )}

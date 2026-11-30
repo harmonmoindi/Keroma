@@ -348,3 +348,14 @@ a.link-btn { text-decoration: none; }
 .privacy p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
 .privacy .tagline, .privacy h1 { text-align: center; }
 
+.home-actions { flex-wrap: wrap; }
+.account-email { color: var(--muted); }
+.stack { display: grid; gap: 1rem; }
+.danger-link {
+  background: none;
+  border: none;
+  color: #E5483A;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.auth-card .cta.danger { background: #E5483A; color: #fff; }
