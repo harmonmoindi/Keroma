@@ -44,8 +44,9 @@ export default function Privacy() {
 
         <h2>Deleting your data</h2>
         <p>
-          Email me at <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and I will
-          delete your account and your feedback.
+          You can delete your account and your feedback yourself: open{" "}
+          <b>Account</b> on the main screen and choose <b>Delete my account</b>. You can
+          also email me at <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
         </p>
 
         <Link to="/login">← Back</Link>
