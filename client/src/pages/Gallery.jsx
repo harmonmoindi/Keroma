@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useMeals } from "../context/mealsContext";
 import { shuffle } from "../utils/shuffle";
 import MealSlide from "../components/MealSlide";
@@ -42,6 +42,8 @@ function scrollByPage(el, direction) {
 
 export default function Gallery() {
   const { category } = useParams();
+  const [searchParams] = useSearchParams();
+  const sharedMeal = searchParams.get("meal"); // set when someone opens a shared link
   const { meals } = useMeals();
   const [activeTags, setActiveTags] = useState([]);
   const [shuffled, setShuffled] = useState(null);
@@ -72,10 +74,38 @@ export default function Gallery() {
     setIndex(Math.round(el.scrollLeft / el.clientWidth));
   }
 
+  async function surprise() {
+    const el = galleryRef.current;
+    if (!el || list.length < 2) return;
+
+    let target = index;
+    while (target === index) {
+      target = Math.floor(Math.random() * list.length);
+    }
+
+    // get the photo ready first, so it is already there when we land
+    const img = new Image();
+    img.src = list[target].image_url;
+    try {
+      await img.decode();
+    } catch {
+      // show it anyway
+    }
+    el.scrollTo({ left: target * el.clientWidth, behavior: "auto" });
+  }
+
   // jump back to the first meal whenever the filter or category changes
   useEffect(() => {
     galleryRef.current?.scrollTo({ left: 0 });
   }, [activeTags, category]);
+
+  // a shared link: go straight to that meal (declared after the effect above on purpose)
+  useEffect(() => {
+    if (!sharedMeal) return;
+    document
+      .getElementById(`meal-${sharedMeal}`)
+      ?.scrollIntoView({ inline: "start", block: "nearest" });
+  }, [sharedMeal]);
 
   // download the next few photos before they are needed
   useEffect(() => {
@@ -108,22 +138,33 @@ export default function Gallery() {
       <header className="gallery-bar">
         <Link to="/categories">← Back</Link>
         <h2>{TITLES[category] ?? "Meals"}</h2>
+        {list.length > 0 && (
+          <span className="progress" aria-hidden="true">
+            {Math.min(index + 1, list.length)} / {list.length}
+          </span>
+        )}
       </header>
 
-      {filters.length > 0 && (
-        <div className="filter-bar" role="group" aria-label="Filters">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              className={`chip ${active.includes(f.key) ? "on" : ""}`}
-              aria-pressed={active.includes(f.key)}
-              onClick={() => toggleTag(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="filter-bar" role="group" aria-label="Filters">
+        <button
+          type="button"
+          className="chip surprise"
+          onClick={surprise}
+          disabled={list.length < 2}
+        >
+          Surprise me
+        </button>
+        {filters.map((f) => (
+          <button
+            key={f.key}
+            className={`chip ${active.includes(f.key) ? "on" : ""}`}
+            aria-pressed={active.includes(f.key)}
+            onClick={() => toggleTag(f.key)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
       {filters
         .filter((f) => active.includes(f.key))
@@ -147,7 +188,11 @@ export default function Gallery() {
             <p className="empty">No meals match this filter yet.</p>
           )}
           {list.map((meal, i) => (
-            <MealSlide key={meal.id} meal={meal} eager={i < 2} />
+            <MealSlide
+              key={meal.id}
+              meal={meal}
+              eager={i < 2 || String(meal.id) === sharedMeal}
+            />
           ))}
         </div>
 

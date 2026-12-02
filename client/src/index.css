@@ -359,3 +359,26 @@ a.link-btn { text-decoration: none; }
   font-size: 0.95rem;
 }
 .auth-card .cta.danger { background: #E5483A; color: #fff; }
+
+.progress { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+
+.chip.surprise { border-style: dashed; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+
+.share-btn {
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: 1.2rem;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.share-btn:hover { background: var(--accent); color: var(--on-accent); }
+
+/* leave room for the Share button next to long meal names */
+.slide .name { padding-right: 6.5rem; }

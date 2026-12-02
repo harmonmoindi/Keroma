@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/authContext";
 
 export default function Login() {
   const { user, checking, login, signup } = useAuth();
+  const location = useLocation();
+  const from = location.state?.from ?? "/categories";
   const [mode, setMode] = useState("login"); // "login" | "signup"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -11,7 +13,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
 
   if (checking) return <p className="status">Checking your session…</p>;
-  if (user) return <Navigate to="/categories" replace />;
+  if (user) return <Navigate to={from} replace />;
 
   async function handleSubmit(e) {
     e.preventDefault();
