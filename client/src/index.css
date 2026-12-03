@@ -382,3 +382,21 @@ a.link-btn { text-decoration: none; }
 
 /* leave room for the Share button next to long meal names */
 .slide .name { padding-right: 6.5rem; }
+
+.fav-btn {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--accent);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.fav-btn.on { color: #E5483A; }
+.fav-btn:hover { background: rgba(0, 0, 0, 0.8); }

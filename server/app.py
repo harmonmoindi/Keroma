@@ -343,3 +343,61 @@ def delete_account():
         conn.commit()
 
     return jsonify({"message": "Your account has been deleted."})
+
+FAVORITES_LIMIT = "300 per hour"
+
+
+@app.route("/api/favorites", methods=["GET"])
+@limiter.limit(FAVORITES_LIMIT, key_func=user_key,
+               error_message="Too many requests. Please slow down.")
+@jwt_required()
+def list_favorites():
+    user_id = int(get_jwt_identity())
+    with closing(get_connection()) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT meal_id FROM favorites WHERE user_id = %s "
+                "ORDER BY created_at DESC",
+                (user_id,),
+            )
+            ids = [row[0] for row in cur.fetchall()]
+    return jsonify({"ids": ids})
+
+
+@app.route("/api/favorites/<int:meal_id>", methods=["PUT"])
+@limiter.limit(FAVORITES_LIMIT, key_func=user_key,
+               error_message="Too many requests. Please slow down.")
+@jwt_required()
+def add_favorite(meal_id):
+    user_id = int(get_jwt_identity())
+    with closing(get_connection()) as conn:
+        with conn.cursor() as cur:
+            try:
+                cur.execute(
+                    "INSERT INTO favorites (user_id, meal_id) VALUES (%s, %s) "
+                    "ON CONFLICT DO NOTHING",
+                    (user_id, meal_id),
+                )
+            except errors.ForeignKeyViolation as err:
+                conn.rollback()
+                if "meal" in (err.diag.constraint_name or ""):
+                    return jsonify({"error": "That meal doesn't exist."}), 404
+                return jsonify({"error": "Account not found."}), 404
+        conn.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/favorites/<int:meal_id>", methods=["DELETE"])
+@limiter.limit(FAVORITES_LIMIT, key_func=user_key,
+               error_message="Too many requests. Please slow down.")
+@jwt_required()
+def remove_favorite(meal_id):
+    user_id = int(get_jwt_identity())
+    with closing(get_connection()) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM favorites WHERE user_id = %s AND meal_id = %s",
+                (user_id, meal_id),
+            )
+        conn.commit()
+    return jsonify({"ok": True})

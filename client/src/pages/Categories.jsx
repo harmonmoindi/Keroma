@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useMeals } from "../context/mealsContext";
 import { useAuth } from "../context/authContext";
 import { FEEDBACK_ENABLED } from "../config";
+import { useFavorites } from "../context/favoritesContext";
 
 const CATEGORIES = [
   { key: "breakfast", label: "Breakfast" },
@@ -20,12 +21,14 @@ const CATEGORIES = [
 export default function Categories() {
   const { logout } = useAuth();
   const { meals } = useMeals();
+  const { count } = useFavorites();
   return (
     <main className="home">
       <header className="home-header">
         <h1>KEROMA</h1>
         <p>Kenyan Aroma</p>
         <div className="home-actions">
+          <Link to="/favorites" className="link-btn">Favorites ({count})</Link>
           <button className="link-btn" onClick={logout}>Log out</button>
           <Link to="/account" className="link-btn">Account</Link>
           {FEEDBACK_ENABLED && (

@@ -51,3 +51,10 @@ export const deleteAccount = (password) =>
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ password }),
   });
+
+export const fetchFavorites = () =>
+  request("/api/favorites", { headers: authHeaders() });
+export const addFavorite = (mealId) =>
+  request(`/api/favorites/${mealId}`, { method: "PUT", headers: authHeaders() });
+export const removeFavorite = (mealId) =>
+  request(`/api/favorites/${mealId}`, { method: "DELETE", headers: authHeaders() });
