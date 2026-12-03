@@ -61,6 +61,7 @@ psql "$DATABASE_URL" -f db/migrations/002_feedback.sql
 psql "$DATABASE_URL" -f db/users.sql
 psql "$DATABASE_URL" -f db/password_resets.sql
 psql "$DATABASE_URL" -f db/seed.sql
+psql "$DATABASE_URL" -f db/migrations/004_favorites.sql
 flask --app app run --debug
 
 # 2. Website (in another terminal)
