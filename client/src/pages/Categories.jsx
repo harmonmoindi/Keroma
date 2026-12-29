@@ -9,6 +9,7 @@ const CATEGORIES = [
   { key: "lunch_dinner", label: "Lunch & Dinner" },
   { key: "snacks", label: "Snacks & Fruits" },
   { key: "smoothies", label: "Smoothies" },
+  { key: "health_grab", label: "Health Grab" },
   {
     key: "pets",
     label: "Pets",
@@ -62,7 +63,7 @@ export default function Categories() {
               style={cover ? { "--img": `url("${cover.image_url}")` } : undefined}
             >
               <span className="tile-label">{c.label}</span>
-              <span className="tile-count">{items.length} meals</span>
+              <span className="tile-count">{items.length} {c.key === "health_grab" ? "items" : "meals"}</span>
             </Link>
           );
         })}

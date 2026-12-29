@@ -105,7 +105,7 @@ def health():
 @app.route("/api/meals")
 def get_meals():
     query = """
-        SELECT m.id, m.name, m.category, m.image_url,
+        SELECT m.id, m.name, m.category, m.image_url, m.file_name,
                COALESCE(
                  array_agg(t.name) FILTER (WHERE t.name IS NOT NULL),
                  '{}'

@@ -16,7 +16,21 @@ const FOLDERS = {
   lunch_dinner: "lunch_and_dinner",
   snacks: "snacks_and_fruits",
   smoothies: "smoothies",
+  health_grab: "health_grab",
 };
+
+// Cloudinary image stems supplied for the Health Grab category. The original
+// spelling is intentional; display-name corrections are handled separately.
+const HEALTH_GRAB_FILES = [
+  "Vitamin-b6", "bone-foods", "gut-foods", "prebiotic", "blood-foods",
+  "brain-foods", "kidney-foods", "collagen-food", "lung-foods", "potassium",
+  "anti-aging", "magnesium", "zinc", "fiber", "protein", "vitamin-a",
+  "vitamin-b1", "vitamin-b12", "happy-hormones", "energy", "vitamin-k",
+  "energy-boost", "heart-foods", "iron", "natural-glow", "hair-foods",
+  "sleep-foods", "ironn", "potassiumm", "vitami-b12", "vitamin-c",
+  "omegga-3", "vitamin-d", "omega-3", "hyaluronic-acid", "magnesiumm",
+  "retinol", "salicyclic-acid", "menstrual-foods", "ovulation-foods",
+];
 
 // Fix typos in the DISPLAY name only (the URL still uses the real file name)
 const FIXES = {
@@ -28,6 +42,12 @@ const FIXES = {
   "cocacola-and-cupcakes": "coca-cola-and-cupcakes",
   "pinneapple-cucumber-salad-tossed-with-diced-onion": "pineapple-cucumber-salad-tossed-with-diced-onion",
   "cashew-nuts-madarin-and-dark-chocolate": "cashew-nuts-mandarin-and-dark-chocolate",
+  "ironn": "iron",
+  "potassiumm": "potassium",
+  "vitami-b12": "vitamin-b12",
+  "omegga-3": "omega-3",
+  "magnesiumm": "magnesium",
+  "salicyclic-acid": "salicylic-acid",
 };
 
 const SMALL = new Set(["and", "or", "with", "of", "in", "the", "a", "to", "on"]);
@@ -48,10 +68,22 @@ const slugsByCategory = Object.fromEntries(
 let id = 1;
 
 for (const [category, folder] of Object.entries(FOLDERS)) {
-  const files = fs
-    .readdirSync(path.join(root, folder))
-    .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
-    .sort();
+  const folderPath = path.join(root, folder);
+  let files = fs.existsSync(folderPath)
+    ? fs.readdirSync(folderPath).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort()
+    : [];
+
+  // Health Grab images already exist in Cloudinary. Use a local file's real
+  // extension when available; otherwise retain the supplied public filename
+  // and default to .jpg. This also keeps the manifest complete if a local
+  // download contains only some of the images.
+  if (category === "health_grab") {
+    const localSlugs = new Set(files.map((file) => file.replace(/\.[^.]+$/, "")));
+    for (const slug of HEALTH_GRAB_FILES) {
+      if (!localSlugs.has(slug)) files.push(`${slug}.jpg`);
+    }
+    files.sort();
+  }
 
   for (const file of files) {
     const slug = file.replace(/\.[^.]+$/, "");
@@ -65,7 +97,7 @@ for (const [category, folder] of Object.entries(FOLDERS)) {
       id: id++,
       name: toDisplayName(slug),
       category,
-      image_url: `${BASE}/${encodeURIComponent(file)}`,
+      image_url: `${BASE}/${category === "health_grab" ? "health_grab/" : ""}${encodeURIComponent(file)}`,
       file_name: file,
       tags: Object.keys(TAGS).filter((t) => TAGS[t][category]?.includes(slug)),
     });

@@ -400,3 +400,109 @@ a.link-btn { text-decoration: none; }
 }
 .fav-btn.on { color: #E5483A; }
 .fav-btn:hover { background: rgba(0, 0, 0, 0.8); }
+/* ---------- Health Grab: same Keroma palette and gallery language ---------- */
+:root { --c-health_grab: #78A58A; }
+.health_grab { --accent: var(--c-health_grab); }
+
+.health-grab-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding-bottom: 4.2rem;
+}
+.health-slide-summary {
+  display: block;
+  max-width: min(48rem, 90%);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.health-learn-more {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0.4rem 0.85rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.health-learn-more:hover { color: var(--on-accent); background: var(--accent); }
+.health-condition-control {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.health-condition-control select {
+  max-width: 15rem;
+  padding: 0.4rem 0.65rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.health-detail-page {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+.health-detail-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.health-detail-bar h2 { margin-right: auto; }
+.health-detail-content {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+.health-detail-image {
+  display: block;
+  width: 100%;
+  max-height: min(55vh, 520px);
+  object-fit: contain;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.health-detail-copy { max-width: 760px; margin: 1.5rem auto 0; }
+.health-detail-eyebrow {
+  margin-bottom: 0.45rem;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+.health-detail-copy > h1 { margin-bottom: 1.25rem; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.health-detail-copy section { margin-top: 1.35rem; }
+.health-detail-copy section h2 { margin-bottom: 0.45rem; color: var(--accent); font-size: 1.1rem; }
+.health-detail-copy section p,
+.health-detail-copy section li { color: var(--text); line-height: 1.65; }
+.health-detail-copy section ul { padding-left: 1.25rem; }
+.health-detail-copy section li + li { margin-top: 0.25rem; }
+.health-detail-copy .health-safety {
+  padding: 1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--surface);
+}
+.health-disclaimer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.health-detail-empty { padding: 2rem; color: var(--muted); text-align: center; }
+
+@media (max-width: 600px) {
+  .health-condition-control { width: 100%; justify-content: space-between; }
+  .health-condition-control select { flex: 1; max-width: none; }
+  .health-grab-name { padding-bottom: 4.7rem; }
+  .health-slide-summary { font-size: 0.82rem; }
+  .health-detail-content { padding: 1rem 0.9rem 2rem; }
+}

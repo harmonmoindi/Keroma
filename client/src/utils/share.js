@@ -1,6 +1,8 @@
 export async function shareMeal(meal) {
   const url = `${window.location.origin}/gallery/${meal.category}?meal=${meal.id}`;
-  const text = `How about ${meal.name} today? Found it on Keroma.`;
+  const text = meal.category === "health_grab"
+    ? `Learn about ${meal.name} on Keroma.`
+    : `How about ${meal.name} today? Found it on Keroma.`;
 
   if (navigator.share) {
     try {

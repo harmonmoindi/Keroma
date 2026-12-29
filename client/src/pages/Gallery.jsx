@@ -3,12 +3,14 @@ import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useMeals } from "../context/mealsContext";
 import { shuffle } from "../utils/shuffle";
 import MealSlide from "../components/MealSlide";
+import { healthGrabInfo, HEALTH_GRAB_FILTERS, HEALTH_GRAB_CONDITIONS } from "../data/healthGrab";
 
 const TITLES = {
   breakfast: "Breakfast",
   lunch_dinner: "Lunch & Dinner",
   snacks: "Snacks & Fruits",
   smoothies: "Smoothies",
+  health_grab: "Health Grab",
 };
 
 // To add a toggle: add an entry here (with the categories it appears in),
@@ -48,18 +50,31 @@ export default function Gallery() {
   const [activeTags, setActiveTags] = useState([]);
   const [shuffled, setShuffled] = useState(null);
   const [index, setIndex] = useState(0); // which meal is on screen
+  const [healthType, setHealthType] = useState("all");
+  const [healthCondition, setHealthCondition] = useState("all");
   const galleryRef = useRef(null);
   const preloaded = useRef(new Set());
 
   // only the toggles that belong to this category
-  const filters = FILTERS.filter((f) => f.categories.includes(category));
+  const isHealthGrab = category === "health_grab";
+  const filters = isHealthGrab ? [] : FILTERS.filter((f) => f.categories.includes(category));
   const active = activeTags.filter((t) => filters.some((f) => f.key === t));
 
   // a freshly shuffled order while a toggle is on, the normal session order otherwise
   const source = shuffled ?? meals;
-  const list = source.filter(
-    (m) => m.category === category && active.every((t) => m.tags.includes(t))
-  );
+  const list = source.filter((m) => {
+    if (m.category !== category) return false;
+    if (!isHealthGrab) return active.every((t) => m.tags.includes(t));
+
+    const slug = m.file_name?.replace(/\.[^.]+$/, "");
+    const info = healthGrabInfo[slug];
+    if (healthType !== "all" && !info?.tags?.includes(healthType)) return false;
+    if (healthCondition !== "all") {
+      const condition = HEALTH_GRAB_CONDITIONS.find((item) => item.key === healthCondition);
+      if (!condition || !condition.tags.some((tag) => info?.tags?.includes(tag))) return false;
+    }
+    return true;
+  });
 
   function toggleTag(key) {
     const next = activeTags.includes(key)
@@ -97,7 +112,7 @@ export default function Gallery() {
   // jump back to the first meal whenever the filter or category changes
   useEffect(() => {
     galleryRef.current?.scrollTo({ left: 0 });
-  }, [activeTags, category]);
+  }, [activeTags, category, healthType, healthCondition]);
 
   // a shared link: go straight to that meal (declared after the effect above on purpose)
   useEffect(() => {
@@ -145,7 +160,7 @@ export default function Gallery() {
         )}
       </header>
 
-      <div className="filter-bar" role="group" aria-label="Filters">
+      <div className={`filter-bar ${isHealthGrab ? "health-filter-bar" : ""}`} role="group" aria-label="Filters">
         <button
           type="button"
           className="chip surprise"
@@ -154,6 +169,17 @@ export default function Gallery() {
         >
           Surprise me
         </button>
+        {isHealthGrab && HEALTH_GRAB_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            className={`chip ${healthType === f.key ? "on" : ""}`}
+            aria-pressed={healthType === f.key}
+            onClick={() => setHealthType(f.key)}
+          >
+            {f.label}
+          </button>
+        ))}
         {filters.map((f) => (
           <button
             key={f.key}
@@ -164,6 +190,17 @@ export default function Gallery() {
             {f.label}
           </button>
         ))}
+        {isHealthGrab && (
+          <label className="health-condition-control">
+            <span>Explore by condition</span>
+            <select value={healthCondition} onChange={(event) => setHealthCondition(event.target.value)}>
+              <option value="all">All conditions</option>
+              {HEALTH_GRAB_CONDITIONS.map((condition) => (
+                <option key={condition.key} value={condition.key}>{condition.label}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {filters
@@ -177,7 +214,7 @@ export default function Gallery() {
       <div className="gallery-wrap">
         <button
           className="nav-btn prev"
-          aria-label="Previous meal"
+          aria-label="Previous item"
           onClick={() => scrollByPage(galleryRef.current, -1)}
         >
           ‹
@@ -185,7 +222,7 @@ export default function Gallery() {
 
         <div className="gallery" ref={galleryRef} onScroll={handleScroll}>
           {list.length === 0 && (
-            <p className="empty">No meals match this filter yet.</p>
+            <p className="empty">No items match this filter yet.</p>
           )}
           {list.map((meal, i) => (
             <MealSlide
@@ -198,7 +235,7 @@ export default function Gallery() {
 
         <button
           className="nav-btn next"
-          aria-label="Next meal"
+          aria-label="Next item"
           onClick={() => scrollByPage(galleryRef.current, 1)}
         >
           ›

@@ -11,6 +11,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Privacy from "./pages/Privacy";
 import Categories from "./pages/Categories";
 import Gallery from "./pages/Gallery";
+import HealthGrabDetail from "./pages/HealthGrabDetail";
 import Favorites from "./pages/Favorites";
 import Feedback from "./pages/Feedback";
 import Account from "./pages/Account";
@@ -57,6 +58,7 @@ export default function App() {
 
               <Route path="/categories" element={guard(<Categories />)} />
               <Route path="/gallery/:category" element={guard(<Gallery />)} />
+              <Route path="/health-grab/:mealId" element={guard(<HealthGrabDetail />)} />
               <Route path="/favorites" element={guard(<Favorites />)} />
               <Route path="/feedback" element={guard(<Feedback />)} />
               <Route path="/account" element={guard(<Account />)} />

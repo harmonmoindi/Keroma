@@ -1,5 +1,7 @@
 import { shareMeal } from "../utils/share";
 import { useFavorites } from "../context/favoritesContext";
+import { Link } from "react-router-dom";
+import { healthGrabInfo } from "../data/healthGrab";
 
 // tiny version of the photo, used only for the blurred backdrop
 const backdrop = (url) =>
@@ -8,6 +10,9 @@ const backdrop = (url) =>
 export default function MealSlide({ meal, eager = false }) {
   const { has, toggle } = useFavorites();
   const saved = has(meal.id);
+  const isHealthGrab = meal.category === "health_grab";
+  const slug = meal.file_name?.replace(/\.[^.]+$/, "");
+  const summary = isHealthGrab ? healthGrabInfo[slug]?.purpose : null;
 
   return (
     <figure
@@ -20,7 +25,15 @@ export default function MealSlide({ meal, eager = false }) {
         alt={meal.name}
         loading={eager ? "eager" : "lazy"}
       />
-      <figcaption className="name">{meal.name}</figcaption>
+      <figcaption className={`name ${isHealthGrab ? "health-grab-name" : ""}`}>
+        <span>{meal.name}</span>
+        {isHealthGrab && (
+          <>
+            {summary && <span className="health-slide-summary">{summary}</span>}
+            <Link className="health-learn-more" to={`/health-grab/${meal.id}`}>Learn more</Link>
+          </>
+        )}
+      </figcaption>
 
       <button
         type="button"
