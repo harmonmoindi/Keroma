@@ -3,6 +3,7 @@ import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useMeals } from "../context/mealsContext";
 import { shuffle } from "../utils/shuffle";
 import MealSlide from "../components/MealSlide";
+import { preloadImage } from "../utils/imageLoader";
 import { healthGrabInfo, HEALTH_GRAB_FILTERS, HEALTH_GRAB_CONDITIONS } from "../data/healthGrab";
 
 const TITLES = {
@@ -37,6 +38,7 @@ const FILTERS = [
 ];
 
 const PRELOAD_BEHIND = 1;
+const PRELOAD_AHEAD = 3;
 
 function scrollByPage(el, direction) {
   if (el) el.scrollBy({ left: direction * el.clientWidth, behavior: "smooth" });
@@ -53,7 +55,6 @@ export default function Gallery() {
   const [healthType, setHealthType] = useState("all");
   const [healthCondition, setHealthCondition] = useState("all");
   const galleryRef = useRef(null);
-  const preloaded = useRef(new Set());
 
   // only the toggles that belong to this category
   const isHealthGrab = category === "health_grab";
@@ -122,20 +123,15 @@ export default function Gallery() {
       ?.scrollIntoView({ inline: "start", block: "nearest" });
   }, [sharedMeal]);
 
-  // download the next few photos before they are needed
+  // Keep the current slide, one previous slide and three upcoming slides warm.
+  // The shared cache also reuses the Health Grab images warmed at app startup.
   useEffect(() => {
-    const saveData = navigator.connection?.saveData;
-    const ahead = saveData ? 1 : 3;
+    if (!list.length) return;
     const from = Math.max(0, index - PRELOAD_BEHIND);
-    const to = Math.min(list.length - 1, index + ahead);
-
-    for (let i = from; i <= to; i++) {
-      const url = list[i].image_url;
-      if (preloaded.current.has(url)) continue;
-      preloaded.current.add(url);
-      const img = new Image();
-      img.src = url;
-      img.decode?.().catch(() => {});
+    const to = Math.min(list.length - 1, index + PRELOAD_AHEAD);
+    for (let i = from; i <= to; i += 1) {
+      const meal = list[i];
+      void preloadImage(meal.image_url, meal.category === "health_grab");
     }
   }, [index, list]);
 
@@ -228,7 +224,7 @@ export default function Gallery() {
             <MealSlide
               key={meal.id}
               meal={meal}
-              eager={i < 2 || String(meal.id) === sharedMeal}
+              eager={i < 4 || String(meal.id) === sharedMeal}
             />
           ))}
         </div>

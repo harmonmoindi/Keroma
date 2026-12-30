@@ -3,6 +3,7 @@ import { useMeals } from "../context/mealsContext";
 import { useAuth } from "../context/authContext";
 import { FEEDBACK_ENABLED } from "../config";
 import { useFavorites } from "../context/favoritesContext";
+import { getImageCandidates } from "../utils/imageLoader";
 
 const CATEGORIES = [
   { key: "breakfast", label: "Breakfast" },
@@ -55,12 +56,17 @@ export default function Categories() {
           }
           const items = meals.filter((m) => m.category === c.key);
           const cover = items[0];
+          const coverLayers = cover
+            ? getImageCandidates(cover.image_url, c.key === "health_grab")
+                .map((url) => `url("${url}")`)
+                .join(", ")
+            : "";
           return (
             <Link
               key={c.key}
               to={`/gallery/${c.key}`}
               className={`tile ${c.key}`}
-              style={cover ? { "--img": `url("${cover.image_url}")` } : undefined}
+              style={cover ? { "--img": coverLayers } : undefined}
             >
               <span className="tile-label">{c.label}</span>
               <span className="tile-count">{items.length} {c.key === "health_grab" ? "items" : "meals"}</span>
